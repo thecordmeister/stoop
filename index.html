@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stoop</title>
+<meta name="description" content="A cozy group chat with rooms, forums, threads, polls, events and direct messages.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ffb3c7' d='M4 10a6 6 0 0 1 6-6h12a6 6 0 0 1 6 6v8a6 6 0 0 1-6 6H12l-8 5z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#22080f);--ink:light-dark(#35101c,#ffe9ee);--soft:light-dark(#7a4a59,#d3a3b0);--pink:light-dark(#ffb3c7,#5a1830);--side:light-dark(#ffe1e9,#340e1b);--line:light-dark(#f3cbd6,#54202f);--act:light-dark(#2340e0,#a9b8ff);--on:light-dark(#fff,#170409);--field:light-dark(#fff,#1a050b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+h1,h2,h3{font-family:"Familjen Grotesk",system-ui,sans-serif;line-height:1.1;margin:0}p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}button{background:none;border:0;min-height:44px;padding:0 14px;border-radius:10px;cursor:pointer}
+button:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}:focus-visible{outline:3px solid var(--act);outline-offset:-2px}
+.go{background:var(--act);color:var(--on);font-weight:600}.go:hover{background:color-mix(in srgb,var(--act) 85%,var(--ink))}button:disabled{opacity:.45;cursor:default}
+input,textarea,select{width:100%;background:var(--field);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;font-size:16px}
+[hidden]{display:none!important}small{font-size:13px;color:var(--soft)}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}.ic{width:44px;padding:0;display:grid;place-items:center;flex:none}
+.av{width:38px;height:38px;border-radius:12px 12px 12px 3px;display:grid;place-items:center;font-weight:700;font-size:15px;color:#fff;flex:none;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#gate{margin:auto;width:min(400px,100%);padding:24px;overflow-y:auto}#gate h2{font-size:clamp(32px,8vw,44px);margin-bottom:8px}#gate label{display:block;font-weight:600;margin:14px 0 0}#gate label input{margin-top:4px;font-weight:400}#gate label small{display:block;font-weight:400}#gate .go{width:100%;margin:20px 0 6px}#gate #gswap{width:100%}#gerr{color:light-dark(#b3141f,#ff9b9b);font-weight:600;margin-top:12px}
+</style></head><body>
+<style>
+#top{background:var(--pink);display:flex;align-items:end;gap:6px;padding:8px 10px 0;flex:none}
+#top h1{font-size:24px;padding:0 8px 12px}
+#tabs{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}#tabs button{flex:none;border-radius:14px 14px 0 0;min-height:46px;font-weight:600;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center}
+#tabs [aria-current=true]{background:var(--side)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--act);margin-left:8px;flex:none}
+#app{flex:1;display:flex;min-height:0;position:relative}
+#side{width:248px;flex:none;background:var(--side);display:flex;flex-direction:column;padding:14px 10px 10px}
+#side header{display:flex;align-items:center;padding-left:10px}#side h2{font-size:21px;flex:1;overflow-wrap:anywhere}
+#rooms{flex:1;overflow-y:auto;margin-top:8px}#rooms button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:0 12px;margin-bottom:2px}#rooms span:not(.av){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rooms svg{width:18px;height:18px;flex:none}#rooms .av{width:28px;height:28px;font-size:13px}
+#rooms [aria-current=true]{background:var(--ink);color:var(--bg);font-weight:600}#rooms .new span{font-weight:700}
+#side>button{text-align:left}
+#evb{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--bg);margin:6px 0;border-radius:12px}#evb span{flex:1;overflow:hidden}#evb b,#evb small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#me{display:flex;align-items:center;gap:10px;padding:8px;width:100%}#me div{flex:1;overflow:hidden}#me b,#me small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:760px){#side{position:absolute;inset:0 auto 0 0;width:min(300px,86%);z-index:3;transform:translateX(-102%);visibility:hidden;transition:transform .2s,visibility .2s}.open #side{transform:none;visibility:visible}.open #shade{position:absolute;inset:0;background:#22080f99;z-index:2}}
+@media(min-width:761px){#menu{display:none}}
+</style>
+<div id="top"><h1>Stoop</h1><nav id="tabs" aria-label="Spaces"></nav><button class="ic" id="addSpace" aria-label="New space"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+<form id="gate" hidden><h2 id="gh"></h2><p id="gp"></p>
+<label>Username<input id="guser" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required><small class="gnew">3 to 20 lowercase letters, numbers or _</small></label>
+<label>Password<input id="gpass" type="password" maxlength="72" required><small class="gnew">At least 8 characters. There’s no email reset, so save it somewhere.</small></label>
+<label class="gnew">Invite code<input id="gcode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20"></label>
+<p id="gerr" role="alert" hidden></p><button class="go" id="gok"></button><button type="button" id="gswap"></button></form>
+<div id="app"><div id="shade"></div>
+<aside id="side" hidden><header><h2 id="sname"></h2><button class="ic" id="spaceMenu" aria-label="Space options"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button></header>
+<nav id="rooms" aria-label="Rooms"></nav><button id="addRoom">+ Add a room</button><button id="invite">+ Invite people</button><button id="evb"></button>
+<button id="me" aria-label="Your profile"><span class="av"></span><div><b></b><small></small></div></button></aside>
+<style>
+#main{flex:1;display:flex;flex-direction:column}
+#bar{display:flex;align-items:center;border-bottom:1.5px solid var(--line);padding:6px 10px 6px 18px;flex:none}#bar div{flex:1}#bar h2{font-size:20px}#bar h2,#topic{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#topic{display:block}
+@media(max-width:760px){#bar{padding-left:6px}}
+#find{padding:8px 16px;border-bottom:1.5px solid var(--line)}
+.log{flex:1;overflow-y:auto;padding:12px 8px;overscroll-behavior:contain;overflow-wrap:anywhere}
+.day{display:flex;align-items:center;gap:12px;margin:16px 10px;color:var(--soft);font-size:13px;font-weight:600}.day::after{content:"";flex:1;height:1.5px;background:var(--line)}
+.intro{padding:24px 10px 8px;display:grid;gap:8px;max-width:620px}.intro .av{width:64px;height:64px;font-size:26px}.intro h3{font-size:28px}
+.m{display:grid;grid-template-columns:38px minmax(0,1fr) 44px;column-gap:12px;padding:3px 4px 3px 10px;border-radius:12px}.m.first{margin-top:12px}.m:hover{background:color-mix(in srgb,var(--side) 55%,transparent)}
+.m.par{background:var(--side);margin:0 0 4px}.m .ic{align-self:start;min-height:32px;color:var(--soft)}.m small{margin-left:8px}.nm{cursor:pointer}
+.tx div{white-space:pre-wrap}.tx .h1,.tx .h2,.tx .h3,.pt{font-family:"Familjen Grotesk",sans-serif;font-weight:700;line-height:1.2;margin:6px 0 2px}.tx .h1{font-size:26px}.tx .h2,.pt{font-size:21px}.tx .h3{font-size:18px}
+.tx .sub{font-size:13px;color:var(--soft)}.tx .bq{border-left:3px solid var(--line);padding-left:10px}.tx .li{padding-left:20px;position:relative}.tx .li::before{content:"•";position:absolute;left:6px}
+pre{background:var(--side);border-radius:10px;padding:10px 12px;overflow-x:auto;font-size:14px;margin:4px 0}
+.sp{background:var(--ink);color:transparent;border-radius:4px;cursor:pointer}.sp *{visibility:hidden}.sp.on{background:var(--side);color:inherit}.sp.on *{visibility:visible}
+.j{font-size:40px;line-height:1.25}.ce{width:22px;height:22px;object-fit:contain;vertical-align:-5px}.j .ce{width:48px;height:48px}
+.meta{display:block;margin:0!important}
+.q{display:block;font-size:14px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:3px solid var(--line);padding-left:8px;margin:2px 0}
+.at{background:color-mix(in srgb,var(--act) 18%,transparent);color:var(--act);font-weight:600;border-radius:5px;padding:0 4px}a{color:var(--act)}code{background:var(--side);border-radius:5px;padding:1px 5px;font-size:.9em}
+.rs{display:flex;flex-wrap:wrap;gap:6px}.rs button{min-height:32px;padding:0 10px;background:var(--side);border:1.5px solid transparent;margin:4px 0;font-size:15px;display:flex;align-items:center;gap:4px}.rs [aria-pressed=true]{border-color:var(--act)}
+.thl{min-height:34px;padding:0 10px;color:var(--act);font-weight:600;font-size:14px;background:color-mix(in srgb,var(--act) 10%,transparent);margin:4px 0}
+.imgs{display:grid;gap:4px;max-width:420px;margin:6px 0;grid-template-columns:repeat(2,minmax(0,1fr))}.imgs.n1{grid-template-columns:minmax(0,1fr)}.imgs button{padding:0;border-radius:12px;overflow:hidden;background:var(--side);min-height:0;aspect-ratio:1}.imgs.n1 button{aspect-ratio:auto;justify-self:start}.imgs img{display:block;width:100%;height:100%;object-fit:cover}.imgs.n1 img{max-height:340px;width:auto;max-width:100%;object-fit:contain}
+.poll{border:1.5px solid var(--line);border-radius:14px;padding:12px;margin:6px 0;max-width:460px;display:grid;gap:6px}.poll b{font-size:17px}.poll small{margin:0!important}
+.poll button{position:relative;display:flex;justify-content:space-between;gap:10px;background:var(--side);text-align:left;overflow:hidden;border:1.5px solid transparent}.poll button i{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--act) 24%,transparent)}.poll button span{position:relative}.poll [aria-pressed=true]{border-color:var(--act);font-weight:600}.poll button:disabled{opacity:1}
+.tag{display:inline-block;font-size:13px;font-weight:600;background:var(--pink);border-radius:6px;padding:0 7px;margin:2px 4px 2px 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button,.ftags button{min-height:36px;background:var(--side);border:1.5px solid transparent;font-size:15px}.chips [aria-pressed=true],.ftags [aria-pressed=true]{border-color:var(--act);color:var(--act);font-weight:600}
+.ftags{display:flex;gap:6px;flex-wrap:wrap;padding:4px 4px 12px}
+.post{display:flex;gap:14px;width:100%;text-align:left;padding:14px;border:1.5px solid var(--line);margin:0 0 8px;border-radius:14px}.post img{width:76px;height:76px;border-radius:10px;object-fit:cover;flex:none}.post>span{flex:1;display:grid;gap:3px}.post b{font:700 19px/1.2 "Familjen Grotesk",sans-serif}.post small{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#empty{margin:auto;padding:24px;max-width:560px;width:100%;overflow-y:auto}#empty h2{font-size:clamp(32px,6vw,46px);margin-bottom:12px}#kits{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:22px}#kits button:not(.go){background:var(--side);text-align:left;padding:14px 16px}#kits b{display:block;font-size:18px}
+.foot{padding:6px 14px 14px;flex:none;position:relative}.box{display:flex;align-items:end;gap:4px}.box textarea{flex:1;width:auto;resize:none;max-height:150px;border-radius:14px}
+.box .go{flex:none;padding:0 14px}#post{display:grid;gap:6px;margin-bottom:6px}
+.ctx{display:flex;align-items:center;font-size:14px;color:var(--soft)}.ctx span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sug{position:absolute;bottom:calc(100% - 4px);left:14px;background:var(--field);border:1.5px solid var(--line);border-radius:12px;padding:4px;z-index:2}.sug button{display:block;width:100%;text-align:left}
+.att{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.att div{position:relative;width:64px;height:64px;border-radius:10px;background:var(--side);overflow:hidden;display:grid;place-items:center;font-size:12px}.att img{width:100%;height:100%;object-fit:cover}.att .up{position:absolute;inset:auto 0 0;background:#22080fcc;color:#fff;text-align:center;font-size:11px}.att button{position:absolute;top:0;right:0;min-height:26px;width:26px;padding:0;background:var(--ink);color:var(--bg);border-radius:0 0 0 8px}
+#note{padding:8px 18px;background:var(--act);color:var(--on);font-size:15px}
+#thr{width:400px;flex:none;border-left:1.5px solid var(--line);display:flex;flex-direction:column;background:var(--bg)}#thr header{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 18px;border-bottom:1.5px solid var(--line)}#thr header div{flex:1}#thname{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:1099px){#thr{position:absolute;inset:0;width:auto;z-index:4;border:0}}
+dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);padding:20px;width:min(440px,calc(100% - 32px));max-height:85%;overflow:auto}dialog::backdrop{background:#22080f99}
+dialog h2{font-size:24px;margin-bottom:12px}dialog h3{font-size:16px;margin:12px 0 6px}dialog label{display:block;font-weight:600;margin:12px 0}dialog label input,dialog label select,dialog label textarea{margin-top:4px;font-weight:400}dialog .chk{display:flex;gap:10px;align-items:center}dialog .chk input{width:22px;min-height:22px;margin:0}
+.end{display:flex;justify-content:end;flex-wrap:wrap;gap:8px;margin-top:16px}
+.list button{display:block;width:100%;text-align:left}.em{display:flex;justify-content:space-between;margin-bottom:8px}.em button{font-size:24px;padding:0;width:48px}
+.eg{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:2px}.eg button{padding:0;font-size:26px;min-height:48px;display:grid;place-items:center}.eg img{width:32px;height:32px;object-fit:contain}
+.row{display:flex;gap:12px;align-items:center;padding:8px 0;width:100%;text-align:left}.row>div{flex:1}.row small{display:block}button.row{padding:8px}
+.pf{display:grid;justify-items:center;gap:6px;margin-bottom:10px;text-align:center}.pf .av{width:72px;height:72px;font-size:30px;border-radius:24px 24px 24px 6px}
+.rc{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:8px;padding:0 8px;font-size:14px;margin:2px}.rc i{width:10px;height:10px;border-radius:50%}
+.ev{display:flex;gap:12px;padding:12px 0;border-bottom:1.5px solid var(--line)}.ev>div:last-child{flex:1;display:grid;gap:2px}.ev b{font-size:17px}.cal{width:56px;flex:none;text-align:center;background:var(--pink);border-radius:12px;padding:6px 0;font-weight:700;font-size:13px;line-height:1.1;align-self:start}.cal b{display:block;font-size:24px}.eva{display:flex;gap:6px;margin-top:4px}
+.lb{display:block;max-width:100%;max-height:70vh;margin:auto;border-radius:12px}
+</style>
+<main id="main"><div id="note" role="status" hidden></div>
+<div id="bar" hidden><button class="ic" id="menu" aria-label="Show rooms"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><div><h2 id="rname"></h2><small id="topic"></small></div>
+<button class="ic" id="bFind" aria-label="Search this room"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg></button>
+<button class="ic" id="bPins" aria-label="Pinned messages"><svg viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></svg></button>
+<button class="ic" id="bPeople" aria-label="People"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-4 2.5-6 6-6s6 2 6 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5c2 .8 3 2.7 3 5.5"/></svg></button></div>
+<div id="find" hidden><input id="q" type="search" placeholder="Search this room" aria-label="Search this room"></div>
+<section id="empty"><h2 id="eh">Opening the door…</h2><p id="ep">Loading your spaces.</p><div id="kits"></div></section>
+<div id="log" class="log" hidden></div>
+<div id="foot" class="foot" hidden><div id="post" hidden><input id="ptitle" maxlength="120" placeholder="Post title" aria-label="Post title"><div id="ptags" class="chips"></div></div>
+<div id="sug" class="sug" hidden></div><div id="ctx" class="ctx" hidden><span></span><button type="button" id="ctxX">Cancel</button></div><div id="att" class="att" hidden></div>
+<form id="box" class="box"><button type="button" class="ic" id="plus" aria-label="Add a photo, poll or event"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></button><textarea id="text" rows="1" maxlength="4000" aria-label="Message"></textarea><button type="button" class="ic" id="emo" aria-label="Insert emoji"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1.8 2 5.2 2 7 0M9 9.5h.01M15 9.5h.01"/></svg></button><button class="go" id="send">Send</button></form></div></main>
+<aside id="thr" hidden><header><div><h2 id="thname">Thread</h2><small id="thsub"></small></div><button class="ic" id="thX" aria-label="Close thread"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+<div id="tlog" class="log"></div>
+<div class="foot"><div id="tsug" class="sug" hidden></div><div id="tctx" class="ctx" hidden><span></span><button type="button" id="tctxX">Cancel</button></div><div id="tatt" class="att" hidden></div>
+<form id="tbox" class="box"><button type="button" class="ic" id="tplus" aria-label="Add photos"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 16 5-5 4 4 3-3 6 6M15.5 9.5h.01"/></svg></button><textarea id="ttext" rows="1" maxlength="4000" aria-label="Reply in thread"></textarea><button type="button" class="ic" id="temo" aria-label="Insert emoji"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1.8 2 5.2 2 7 0M9 9.5h.01M15 9.5h.01"/></svg></button><button class="go" id="tsend">Send</button></form></div></aside>
+</div>
+<script src="lib/supabase.js"></script><script src="config.js"></script><script src="backend.js"></script>
+<dialog id="dlg"></dialog><input type="file" id="pick" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem('stoop.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('stoop.'+k,JSON.stringify(v))}catch{}}};
+const KITS=[['Friends','Chat, make plans and swap links',['general','plans','links']],['Study group','Homework help and exam prep',['general',['homework help','forum'],'exam prep','resources']],['Game night','Find a group and share clips',['general','looking for group',['clips','forum'],'strategy']],['Team','Updates, projects and off-topic',['general','updates',['projects','forum'],'off topic']]];
+const blob=id=>window.Stoop?Stoop.assets.url(id):'';
+const QUICK=['👍','❤️','😂','🎉','😮','👀'],ALL=[...QUICK,'🔥','💯','🙏','😢','😡','🤔','😎','🥳','😍','🙌','👏','💀','😅','🤝','⭐','✅','❌','👎','☕','🍕','🎮','📚','🎵','🌙'];
+const HUE=['#b3264a','#2340e0','#8a3d00','#6b2a8f','#00677a','#a1247d','#4a5a00'],DM='@dm';
+const COL=[['Rose','light-dark(#c2185b,#ff8fb8)'],['Cobalt','light-dark(#2340e0,#a9b8ff)'],['Teal','light-dark(#00796b,#6fe0cf)'],['Amber','light-dark(#9a5200,#ffc46b)'],['Violet','light-dark(#7b2cbf,#d3a6ff)'],['Red','light-dark(#c62828,#ff9b9b)'],['Olive','light-dark(#5b6b00,#d4e36b)']];
+const DOTS='<svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>',FORUM='<svg viewBox="0 0 24 24"><path d="M4 5h16v10H9l-5 4z"/></svg>',CAL='<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',DMI='<svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-4 4v-4H4z"/></svg>';
+let db,user,assets,uid,admin=false,canWrite=true,spaces=[],rooms=[],members=[],dmA=[],dmB=[],dms=[],roles=[],grants={},events=[],emoji=[],EMAP={},names={},owners=new Set(),space=ls.get('space'),room=null,got={s:0,r:0},read=ls.get('read',{}),last=ls.get('rooms',{}),thr=null,ftag='',ptags=new Set();
+const D=s=>({id:s.id,...s.data()}),okId=s=>/^[\w-]{1,64}$/.test(String(s));
+const mem=i=>members.find(m=>m.id===i),label=i=>mem(i)?.nick||names[i]||'',nm=i=>label(i)||(i===uid?'You':'Someone');
+const RN={'':'Member',mod:'Moderator',admin:'Admin'},lvl=i=>mem(i)?.role||'',boss=()=>admin||lvl(uid)==='admin';
+const saveMe=p=>{const m=mem(uid)||{};return run(()=>db.doc('members/'+uid).set({status:m.status||'',at:m.at||Date.now(),nick:m.nick||'',role:m.role||'',...p}))};
+const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+const roleOf=i=>(grants[i]?.roles||[]).map(r=>roles.find(x=>x.id===r)).filter(Boolean).sort((a,b)=>a.at-b.at);
+const tint=i=>{const r=roleOf(i)[0];return r?(COL[r.color|0]||COL[0])[1]:''};
+const isMod=i=>owners.has(i)||!!lvl(i)||roleOf(i).some(r=>r.mod),meMod=()=>boss()||isMod(uid);
+const stopped=()=>!admin&&!!(grants[uid]?.out||(grants[uid]?.until||0)>Date.now());
+const av=i=>`<span class="av" data-u="${esc(i)}" style="background:${HUE[hash(i)%HUE.length]}" aria-hidden="true">${esc([...nm(i)][0].toUpperCase())}</span>`;
+const nameb=i=>{const c=tint(i);return`<b class="nm" data-u="${esc(i)}"${c?` style="color:${c}"`:''}>${esc(nm(i))}</b>`};
+const chip=r=>`<span class="rc"><i style="background:${(COL[r.color|0]||COL[0])[1]}"></i>${esc(r.name)}${r.mod?' · moderator':''}</span>`;
+const tf=new Intl.DateTimeFormat([],{hour:'numeric',minute:'2-digit'}),df=new Intl.DateTimeFormat([],{weekday:'long',month:'long',day:'numeric'}),sf=new Intl.DateTimeFormat([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),wf=new Intl.DateTimeFormat([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),mf=new Intl.DateTimeFormat([],{month:'short'});
+const stamp=t=>new Date(t).toDateString()===new Date().toDateString()?tf.format(t):sf.format(t);
+const ago=t=>{const s=(Date.now()-t)/1e3;return s<60?'just now':s<3600?Math.floor(s/60)+'m ago':s<86400?Math.floor(s/3600)+'h ago':sf.format(t)};
+const stopText=()=>grants[uid]?.out?'You’ve been removed from this Stoop':'You’re timed out until '+stamp(grants[uid].until);
+let nt;const note=(t,stay)=>{clearTimeout(nt);$('note').textContent=t;$('note').hidden=!t;if(t&&!stay)nt=setTimeout(()=>$('note').hidden=true,5000)};
+const run=async f=>{try{await f();return true}catch(e){note(e.code==='quota_exceeded'?'This chat is full. Delete old rooms to make space.':e.code==='invalid_argument'?'You don’t have permission for that, so it wasn’t saved.':e.code==='resource_exhausted'?'Slow down a little, then try again.':'That wasn’t saved. Check your connection and try again.');return false}};
+const need=async ids=>{ids=[...new Set(ids)].filter(i=>i&&typeof i==='string'&&!(i in names));if(!ids.length||!user)return;ids.forEach(i=>names[i]='');let p;try{p=await user.profiles(ids)}catch{ids.forEach(i=>delete names[i]);return}ids.forEach(i=>{names[i]=p[i]?.name||'';if(p[i]?.owner)owners.add(i)});draw()};
+
+// text formatting
+function emap(){EMAP={};for(const e of[...emoji].sort((a,b)=>(a.space===space)-(b.space===space)||a.at-b.at))if(okId(e.img)&&/^[\w-]{2,32}$/.test(e.name))EMAP[e.name]=e.img}
+const sty=x=>x.replace(/\|\|([^|\n]+)\|\|/g,'<span class="sp" tabindex="0">$1</span>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/__([^_\n]+)__/g,'<u>$1</u>').replace(/\*([^*\n]+)\*/g,'<i>$1</i>').replace(/~~([^~\n]+)~~/g,'<s>$1</s>').replace(/&#60;@([^&\s]+)&#62;/g,(_,u)=>`<span class="at">@${esc(nm(u))}</span>`).replace(/:([\w-]{2,32}):/g,(m,n)=>EMAP[n]?`<img class="ce" src="${blob(EMAP[n])}" alt=":${n}:" title=":${n}:">`:m);
+const txt=s=>esc(s).split(/(https:\/\/[^\s<]+)/).map((x,i)=>i%2?`<a href="${x}" target="_blank" rel="noopener">${x}</a>`:sty(x)).join('');
+const inl=raw=>raw.split(/(`[^`\n]+`)/).map((p,i)=>{if(i%2)return`<code>${esc(p.slice(1,-1))}</code>`;const a=p.split(/\[([^\]\n]+)\]\((https:\/\/[^\s)]+)\)/);let o='';for(let k=0;k<a.length;k+=3){o+=txt(a[k]);if(k+2<a.length)o+=`<a href="${esc(a[k+2])}" target="_blank" rel="noopener">${sty(esc(a[k+1]))}</a>`}return o}).join('');
+const fmt=t=>String(t||'').split(/```(?:[a-z]*\n)?([\s\S]*?)```/).map((p,i)=>i%2?`<pre>${esc(p.replace(/\n$/,''))}</pre>`:p.replace(/^\n|\n$/g,'')?p.replace(/^\n|\n$/g,'').split('\n').map(l=>{let m;if(m=l.match(/^(#{1,3}) (.+)/))return`<div class="h${m[1].length}">${inl(m[2])}</div>`;if(m=l.match(/^-# (.+)/))return`<div class="sub">${inl(m[1])}</div>`;if(m=l.match(/^> ?(.*)/))return`<div class="bq">${inl(m[1])||'<br>'}</div>`;if(m=l.match(/^\s*[-*] (.+)/))return`<div class="li">${inl(m[1])}</div>`;return`<div>${inl(l)||'<br>'}</div>`}).join(''):'').join('');
+const plain=t=>String(t||'').replace(/<@([^>\s]+)>/g,(_,u)=>'@'+nm(u));
+const jumbo=t=>{const s=String(t).replace(/:([\w-]{2,32}):/g,(m,n)=>EMAP[n]?'⭐':m).replace(/\s/g,'');return!!s&&[...s].length<=24&&/^(\p{Extended_Pictographic}|\p{Emoji_Modifier}|\uFE0F|\u200D)+$/u.test(s)};
+const pack=t=>{[...members].filter(m=>label(m.id)).sort((a,b)=>label(b.id).length-label(a.id).length).forEach(m=>t=t.split('@'+label(m.id)).join(`<@${m.id}>`));return t};
+const rk=e=>{if(ALL.includes(e))return e;const x=e.startsWith('c_')&&emoji.find(x=>'c_'+x.id===e);return x&&okId(x.img)?`<img class="ce" src="${blob(x.img)}" alt=":${esc(x.name)}:">`:null};
+
+// dialogs
+const dlg=$('dlg');let done=null;
+const shut=()=>{const d=done;done=null;dlg.dataset.v='';if(dlg.open)dlg.close();d?.(null)};
+dlg.oncancel=e=>{e.preventDefault();shut()};dlg.onclick=e=>{if(e.target===dlg)shut();if(e.target.id==='no')shut()};
+const show=(h,v='')=>{done?.(null);done=null;dlg.innerHTML=h;dlg.dataset.v=v;if(!dlg.open)dlg.showModal()};
+const field=f=>{const id='f_'+f.k,v=esc(f.v??''),l=esc(f.l);if(f.t==='sel')return`<label>${l}<select id="${id}">${f.o.map(([a,b])=>`<option value="${esc(a)}"${String(f.v)===String(a)?' selected':''}>${esc(b)}</option>`).join('')}</select></label>`;if(f.t==='chk')return`<label class="chk"><input type="checkbox" id="${id}"${f.v?' checked':''}>${l}</label>`;if(f.t==='area')return`<label>${l}<textarea id="${id}" rows="3" maxlength="${f.max||1000}"${f.opt?'':' required'}>${v}</textarea></label>`;return`<label>${l}<input id="${id}" type="${f.t||'text'}" value="${v}" maxlength="${f.max||40}"${f.opt?'':' required'}></label>`};
+const ask=(title,fields,ok,text='')=>new Promise(res=>{show(`<form><h2>${esc(title)}</h2>${text?`<p>${esc(text)}</p>`:''}${fields.map(field).join('')}<div class="end"><button type="button" id="no">Cancel</button><button class="go">${esc(ok)}</button></div></form>`);done=res;dlg.querySelector('form').onsubmit=e=>{e.preventDefault();const o={};for(const f of fields){const el=$('f_'+f.k);o[f.k]=f.t==='chk'?el.checked:el.value.trim();if(!o[f.k]&&!f.opt&&f.t!=='chk')return}done=null;dlg.close();res(o)}});
+const menu=(title,items,head='')=>{show(`<h2>${esc(title)}</h2>${head}<div class="list">${items.map((x,i)=>`<button data-i="${i}">${esc(x[0])}</button>`).join('')}<button id="no">Close</button></div>`);dlg.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{dlg.close();items[b.dataset.i][1]()})};
+const pickEmoji=()=>new Promise(res=>{const cs=emoji.filter(e=>(isDM()||e.space===space)&&okId(e.img));show(`<h2>Pick an emoji</h2>${cs.length?`<h3>Custom</h3><div class="eg">${cs.map(e=>`<button data-c="${esc(e.id)}" title=":${esc(e.name)}:" aria-label=":${esc(e.name)}:"><img src="${blob(e.img)}" alt=""></button>`).join('')}</div><h3>Everyday</h3>`:''}<div class="eg">${ALL.map(e=>`<button data-x="${e}">${e}</button>`).join('')}</div><div class="end"><button id="no">Close</button></div>`);done=res;dlg.querySelectorAll('.eg button').forEach(b=>b.onclick=()=>{done=null;dlg.close();res(b.dataset.x?{u:b.dataset.x}:{c:emoji.find(e=>e.id===b.dataset.c)})})});
+
+// where we are
+const isDM=()=>space===DM;
+const other=d=>d.a===uid?d.b:d.a;
+const dmInfo=d=>d&&{id:d.id,name:nm(other(d)),topic:members.find(m=>m.id===other(d))?.status||'Direct message',kind:'dm',last:d.last,lastBy:d.lastBy,u:other(d),at:d.at};
+const myRooms=()=>isDM()?[...dms].sort((a,b)=>(b.last||b.at)-(a.last||a.at)).map(dmInfo):rooms.filter(r=>r.space===space).sort((a,b)=>a.at-b.at);
+const cur=()=>isDM()?dmInfo(dms.find(d=>d.id===room)):rooms.find(r=>r.id===room);
+const isForum=()=>!isDM()&&cur()?.kind==='forum';
+const pathOf=id=>(isDM()?'dms/':'rooms/')+id+'/messages';
+const fresh=r=>r&&r.last>(read[r.id]||0)&&r.lastBy!==uid&&r.id!==room;
+const evList=()=>{const n=Date.now()-3*36e5;return events.filter(e=>e.space===space&&e.when>n).sort((a,b)=>a.when-b.when)};
+const canManage=r=>admin||meMod()||(r&&r.by===uid);
+
+// panes
+const mk=(k,main)=>({k,main,thread:!main,L:$(k+'log'),T:$(k+'text'),F:$(k+'box'),C:$(k+'ctx'),S:$(k+'sug'),A:$(k+'att'),path:null,key:'',msgs:[],els:new Map(),lim:100,reply:null,edit:null,files:[],off:null,ready:false});
+const Main=mk('',true),Thr=mk('t',false);
+const parentMsg=()=>thr&&Main.msgs.find(m=>m.id===thr.id);
+
+function nav(){
+  const ss=[...spaces].sort((a,b)=>a.at-b.at);
+  $('tabs').innerHTML=(uid?`<button data-s="${DM}" aria-current="${isDM()}" aria-label="Direct messages" title="Direct messages">${DMI}${dms.some(d=>fresh(dmInfo(d)))?'<i class="dot"></i>':''}</button>`:'')+ss.map(s=>`<button data-s="${esc(s.id)}" aria-current="${s.id===space}">${esc(s.name)}${s.id!==space&&rooms.some(r=>r.space===s.id&&fresh(r))?'<i class="dot" title="New messages"></i>':''}</button>`).join('');
+  $('rooms').innerHTML=myRooms().map(r=>`<button data-r="${esc(r.id)}" aria-current="${r.id===room}" class="${fresh(r)?'new':''}">${r.kind==='dm'?av(r.u):r.kind==='forum'?FORUM:''}<span>${esc(r.name)}</span>${fresh(r)?'<i class="dot" title="New messages"></i>':''}</button>`).join('');
+  const s=spaces.find(s=>s.id===space),r=cur(),dm=isDM();
+  $('side').hidden=!s&&!dm;$('sname').textContent=dm?'Direct messages':s?.name||'';$('bar').hidden=!r;$('rname').textContent=r?.name||'';$('topic').textContent=r?.topic||'';
+  $('log').hidden=$('foot').hidden=!r;$('empty').hidden=!!r;$('bPins').hidden=!r||isForum();if(!r)$('find').hidden=true;
+  $('addSpace').hidden=!canWrite||!db;$('addRoom').hidden=!canWrite||stopped();$('addRoom').textContent=dm?'+ New message':'+ Add a room';$('spaceMenu').hidden=dm;$('invite').hidden=dm||!s;
+  const n=evList()[0];$('evb').hidden=dm||!s;$('evb').innerHTML=`${CAL}<span><b>Events</b><small>${n?esc(wf.format(n.when)+' · '+n.title):'Nothing scheduled'}</small></span>`;
+  const me=members.find(m=>m.id===uid);$('me').querySelector('.av').outerHTML=av(uid);$('me').querySelector('b').textContent=nm(uid);$('me').querySelector('small').textContent=stopped()?stopText():me?.status||'Set a status';
+  if(got.s&&got.r&&!r){
+    $('eh').textContent=grants[uid]?.out?'You’ve been removed':dm?'Direct messages':s?'Add a room':'Start your first space';
+    $('ep').textContent=grants[uid]?.out?'The owner of this Stoop has to let you back in.':dm?'Talk one-on-one with anyone in this chat.':!canWrite?'Nothing here yet. Ask the owner to set up a space.':s?'Chat rooms keep each topic in its own conversation. Forum rooms hold posts that each get their own thread.':'A space holds your group’s rooms. Pick a starting point, then rename anything.';
+    $('kits').innerHTML=!canWrite||stopped()?'':dm?'<button class="go" data-dmnew>New message</button>':s?'<button class="go" data-new>Add a room</button>':KITS.map((k,i)=>`<button data-k="${i}"><b>${k[0]}</b>${k[1]}</button>`).join('')}
+}
+function compose(){
+  const r=cur(),blk=!canWrite||stopped()||!uid;
+  for(const P of[Main,Thr]){for(const x of['text','send','plus','emo'])$(P.k+x).disabled=blk;P.T.placeholder=!canWrite||!uid?'You have view-only access':stopped()?stopText():P.thread?'Reply in thread':isForum()?'Write your post':'Message '+(r?.name||'')}
+  $('tplus').hidden=!assets;postUI();
+}
+function postUI(){const f=isForum()&&!Main.edit;$('post').hidden=!f;if(f){const tags=cur()?.tags||[];$('ptags').hidden=!tags.length;$('ptags').innerHTML=tags.map(t=>`<button type="button" data-pt="${esc(t)}" aria-pressed="${ptags.has(t)}">${esc(t)}</button>`).join('')}}
+function draw(){nav();compose();if(room)paint(Main);if(thr){thrHead();paint(Thr)}if(dlg.open&&dlg.dataset.v==='ev')events_();if(dlg.open&&dlg.dataset.v==='pp')people()}
+
+// message rows
+const tagsH=t=>Array.isArray(t)&&t.length?`<div>${t.slice(0,5).map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:'';
+const imgsH=m=>{const l=(Array.isArray(m.imgs)?m.imgs:[]).filter(okId).slice(0,10);return l.length?`<div class="imgs n${Math.min(l.length,2)}">${l.map(id=>`<button data-img="${id}" aria-label="Open photo"><img src="${blob(id)}" alt="Photo" loading="lazy"></button>`).join('')}</div>`:''};
+function pollH(m){const P=m.poll;if(!P||!Array.isArray(P.opts))return'';const v=m.votes||{},c=P.opts.map((_,i)=>Object.keys(v[i]||{}).filter(u=>v[i][u]===true)),tot=new Set(c.flat()).size,over=P.ends&&Date.now()>P.ends,off=over||!canWrite||stopped();
+  return`<div class="poll"><b>${esc(P.q)}</b><small>${P.multi?'Pick any':'Pick one'}</small>${P.opts.slice(0,10).map((o,i)=>{const pc=tot?Math.round(c[i].length/tot*100):0;return`<button data-vote="${i}" aria-pressed="${c[i].includes(uid)}"${off?' disabled':''}><i style="width:${pc}%"></i><span>${esc(o)}</span><span>${c[i].length} · ${pc}%</span></button>`}).join('')}<small>${tot} ${tot==1?'person':'people'} voted · ${over?'Poll closed':P.ends?'Closes '+esc(stamp(P.ends)):'Stays open'}</small></div>`}
+function row(m,p,P,par){
+  const first=par||!p||p.by!==m.by||m.at-p.at>3e5||!!m.re||!!m.poll||!!m.title,o=m.re&&P.msgs.find(x=>x.id===m.re.id),meta=[m.ed&&'edited',m.pin&&'pinned'].filter(Boolean).join(' · ');
+  const rs=Object.entries(m.rx||{}).map(([e,w])=>[e,rk(e),Object.keys(w||{}).filter(u=>w[u]===true)]).filter(x=>x[1]&&x[2].length);
+  return[first,(first?av(m.by):'<span></span>')+`<div>${first?nameb(m.by)+`<small>${esc(stamp(m.at))}</small>`:''}${m.re?`<span class="q">${esc(nm(o?.by||m.re.by))}: ${esc(o?plain(o.text):'earlier message')}</span>`:''}${m.title?`<div class="pt">${esc(m.title)}</div>${tagsH(m.tags)}`:''}${m.text?`<div class="tx${jumbo(m.text)?' j':''}">${fmt(m.text)}</div>`:''}${meta?`<small class="meta">${meta}</small>`:''}${imgsH(m)}${pollH(m)}${rs.length?`<div class="rs">${rs.map(([e,h,w])=>`<button data-e="${esc(e)}" aria-pressed="${w.includes(uid)}" title="${esc(w.map(nm).join(', '))}">${h} ${w.length}</button>`).join('')}</div>`:''}${!par&&P.main&&m.th?.n?`<button class="thl" data-thread>${m.th.n} ${m.th.n==1?'reply':'replies'} · ${esc(ago(m.th.last))}</button>`:''}</div><button class="ic" data-more aria-label="Message options">${DOTS}</button>`]}
+function patch(L,els,out){const keep=new Set(out.map(x=>x[0]));for(const[k,e]of els)if(!keep.has(k)){e.remove();els.delete(k)}let at=L.firstChild;for(const[k,c,h]of out){let e=els.get(k);if(!e){e=document.createElement('div');e.dataset.id=k;els.set(k,e)}if(e.className!==c)e.className=c;if(e._h!==h){e.innerHTML=h;e._h=h}if(e!==at)L.insertBefore(e,at);else at=at.nextSibling}}
+function paint(P,force){
+  if(!P.path)return;if(P.main&&isForum())return forum();
+  const L=P.L;if(L.querySelector('.post,.ftags')){L.textContent='';P.els.clear()}
+  const stick=force||L.scrollHeight-L.scrollTop-L.clientHeight<90,q=P.main&&!$('find').hidden?$('q').value.trim().toLowerCase():'';
+  const list=P.msgs.filter(m=>!q||(plain(m.text)+' '+(m.poll?.q||'')).toLowerCase().includes(q)),out=[];let p=null;
+  if(P.thread){const pm=parentMsg();if(pm)out.push(['par','m first par',row(pm,null,Main,true)[1]]);const n=P.msgs.length;out.push(['tdiv','day',!P.ready&&!n?'Loading replies':n?`${n}${n>=P.lim?'+':''} ${n==1?'reply':'replies'}`:'No replies yet'])}
+  else if(isDM()){const c=cur();if(c)out.push(['intro','intro',`${av(c.u)}<h3>${esc(c.name)}</h3><p>This is the start of your messages with ${esc(c.name)}. Only the two of you can open them in Stoop. They aren’t encrypted, so whoever runs this Stoop could read them in its database.</p>`])}
+  if(P.msgs.length>=P.lim&&!q)out.push(['older','','<button data-older>Show earlier messages</button>']);
+  if(!list.length&&P.main)out.push(['none','day',!P.ready?'Loading messages':q?'No messages match':'No messages yet. Say hello.']);
+  for(const m of list){if(P.main){const d=df.format(m.at);if(!p||df.format(p.at)!==d){out.push(['d'+d,'day',esc(d)]);p=null}}const[f,h]=row(m,p,P);out.push([m.id,'m'+(f?' first':''),h]);p=m}
+  patch(L,P.els,out);if(stick)L.scrollTop=L.scrollHeight}
+function forum(){
+  const L=Main.L,r=cur(),q=!$('find').hidden?$('q').value.trim().toLowerCase():'',tags=r?.tags||[];
+  const posts=Main.msgs.filter(m=>(!ftag||(m.tags||[]).includes(ftag))&&(!q||((m.title||'')+' '+plain(m.text)).toLowerCase().includes(q))).sort((a,b)=>(b.th?.last||b.at)-(a.th?.last||a.at));
+  Main.els.clear();const top=L.scrollTop;
+  L.innerHTML=(tags.length?`<div class="ftags">${['',...tags].map(t=>`<button data-tag="${esc(t)}" aria-pressed="${t===ftag}">${t?esc(t):'All posts'}</button>`).join('')}</div>`:'')+(posts.map(m=>{const img=(m.imgs||[]).find(okId),n=m.th?.n||0;return`<button class="post" data-post="${esc(m.id)}">${img?`<img src="${blob(img)}" alt="">`:''}<span><b>${esc(m.title||plain(m.text).slice(0,60)||'Untitled')}</b>${tagsH(m.tags)}<small>${esc(nm(m.by))}: ${esc(plain(m.text).slice(0,160))}</small><small>${n} ${n==1?'reply':'replies'} · ${esc(ago(m.th?.last||m.at))}</small></span></button>`}).join('')||`<p class="day">${!Main.ready?'Loading posts':q||ftag?'No posts match':'No posts yet. Write the first one below.'}</p>`)+(Main.msgs.length>=Main.lim?'<button data-older>Show earlier posts</button>':'');L.scrollTop=top}
+
+// opening things
+function mark(){const r=cur();if(r&&!document.hidden){read[room]=Math.max(read[room]||0,r.last||0,Main.msgs.at(-1)?.at||0);ls.set('read',read)}}
+function listen(P,force){P.off?.();const path=P.path;let f=force;P.off=db.collection(path).orderBy('at','desc').limit(P.lim).onSnapshot(s=>{if(path!==P.path)return;P.msgs=s.docs.map(D).reverse();P.ready=!s.metadata.fromCache||P.msgs.length>0;if(P.main)mark();need(P.msgs.flatMap(m=>[m.by,...[...String(m.text).matchAll(/<@([^>\s]+)>/g)].map(x=>x[1])]));paint(P,f);if(P.main&&thr){thrHead();paint(Thr)}if(P.main)nav();if(!s.metadata.fromCache)f=false},()=>note('This conversation stopped updating. Reopen the page to reconnect.',true))}
+function open(P,path,key){if(P.key&&!P.edit)ls.set('draft.'+P.key,P.T.value);P.off?.();P.off=null;P.path=path;P.key=key||'';P.msgs=[];P.ready=false;P.lim=100;P.reply=P.edit=null;P.files=[];P.els.clear();P.L.textContent='';ctx(P);attDraw(P);P.T.value=path?ls.get('draft.'+key,''):'';size(P);if(path)listen(P,true)}
+function enter(id){if(id===room&&(Main.path||!id))return;closeThr();room=id;ftag='';ptags.clear();$('ptitle').value='';$('find').hidden=true;$('q').value='';if(id){last[space]=id;ls.set('rooms',last);ls.set('space',space)}open(Main,id?pathOf(id):null,id);mark();draw()}
+function settle(){if(!got.s||!got.r)return;if(!isDM()&&!spaces.some(s=>s.id===space))space=[...spaces].sort((a,b)=>a.at-b.at)[0]?.id||null;emap();const rs=myRooms();if(!rs.some(r=>r.id===room))enter((rs.find(r=>r.id===last[space])||rs[0])?.id||null);mark();draw()}
+const go=s=>{space=s;ls.set('space',s);emap();const rs=myRooms();room=null;enter((rs.find(r=>r.id===last[s])||rs[0])?.id||null);draw()};
+function thrHead(){const m=parentMsg();$('thname').textContent=m?.title||'Thread';$('thsub').textContent=(m?'From '+nm(m.by)+' · ':'')+(cur()?.name||'')}
+function openThr(m){if(thr?.id===m.id)return;closeThr();thr={id:m.id};$('thr').hidden=false;open(Thr,`${Main.path}/${m.id}/replies`,'t'+m.id);thrHead();paint(Thr);drawer(false);if(matchMedia('(pointer:fine)').matches)Thr.T.focus()}
+function closeThr(){if(!thr)return;open(Thr,null);thr=null;$('thr').hidden=true}
+const dmId=u=>[uid,u].sort().join('_');
+const dmSet=()=>{const m=new Map();for(const d of[...dmA,...dmB])if(d.a&&d.b)m.set(d.id,d);dms=[...m.values()];need(dms.map(other));settle()};
+async function openDM(u){const id=dmId(u);if(!dms.some(d=>d.id===id)){const[a,b]=id.split('_'),d={a,b,at:Date.now(),last:0,lastBy:uid,by:uid};if(!await run(()=>db.doc('dms/'+id).set(d)))return;dmA=[...dmA.filter(x=>x.id!==id),{id,...d}]}space=DM;ls.set('space',DM);room=null;dmSet();enter(id);drawer(false)}
+function newDM(){const ms=members.filter(m=>m.id!==uid);menu('New message',ms.map(m=>[nm(m.id),()=>openDM(m.id)]),ms.length?'':'<p>Nobody else has joined yet. People appear here once they open Stoop.</p>')}
+
+// spaces, rooms
+async function makeSpace(name,list){const s=db.collection('spaces').doc(),t=Date.now();space=s.id;await run(async()=>{await s.set({name,at:t,by:uid});for(let i=0;i<list.length;i++){const[n,k]=[].concat(list[i]);await db.collection('rooms').add({space:s.id,name:n,topic:'',kind:k||'text',at:t+i,last:0,by:uid,...(k==='forum'?{tags:['Question','Idea','Show and tell']}:{})})}});settle()}
+async function newRoom(){const sp=space,o=await ask('Add a room',[{k:'name',l:'Room name'},{k:'kind',l:'Type',t:'sel',v:'text',o:[['text','Chat room'],['forum','Forum: posts that each get a thread']]},{k:'topic',l:'What it’s for (optional)',opt:1,max:120}],'Add room');if(!o)return;const r=db.collection('rooms').doc(),d={space:sp,name:o.name,topic:o.topic,kind:o.kind,at:Date.now(),last:0,by:uid};if(o.kind==='forum')d.tags=['Question','Idea','Show and tell'];if(await run(()=>r.set(d))&&space===sp)enter(r.id)}
+const purge=id=>db.doc('rooms/'+id).delete();
+
+// composer
+function size(P){const t=P.T;t.style.height='auto';t.style.height=Math.min(150,t.scrollHeight+3)+'px'}
+function ctx(P){const m=P.edit||P.reply;P.C.hidden=!m;if(m)P.C.firstElementChild.textContent=P.edit?'Editing your message':`Replying to ${nm(m.by)}: ${plain(m.text)}`;$(P.k+'send').textContent=P.edit?'Save':P.main&&isForum()?'Post':'Send';if(P.main)postUI()}
+function suggest(P){const t=P.T,m=t.value.slice(0,t.selectionStart).match(/@([^\s@]*)$/),hits=m?members.filter(x=>label(x.id)&&label(x.id).toLowerCase().startsWith(m[1].toLowerCase())).slice(0,5):[];P.S.hidden=!hits.length;P.S.innerHTML=hits.map(x=>`<button type="button" data-u="${esc(x.id)}">${esc(label(x.id))}</button>`).join('')}
+function ins(P,s){const t=P.T,a=t.selectionStart??t.value.length,b=t.selectionEnd??a,pre=t.value.slice(0,a),add=(pre&&!/\s$/.test(pre)?' ':'')+s+' ';t.value=pre+add+t.value.slice(b);t.focus();t.setSelectionRange(a+add.length,a+add.length);size(P)}
+function attDraw(P){P.A.hidden=!P.files.length;P.A.innerHTML=P.files.map((f,i)=>`<div>${f.err?'Failed':`<img src="${f.url}" alt="">`}${f.id||f.err?'':'<span class="up">Uploading</span>'}<button type="button" data-rm="${i}" aria-label="Remove photo">×</button></div>`).join('')}
+let pickFor=Main;const choose=P=>{if(!assets)return note('Photos aren’t available right now.');pickFor=P;$('pick').value='';$('pick').click()};
+$('pick').onchange=()=>addFiles(pickFor,[...$('pick').files]);
+async function addFiles(P,fs){fs=fs.filter(f=>/^image\/(png|jpeg|gif|webp)$/.test(f.type));if(!fs.length)return note('Pick a PNG, JPEG, GIF or WebP photo.');for(const f of fs.slice(0,Math.max(0,10-P.files.length))){if(f.size>32*1048576||(f.type==='image/gif'&&f.size>10*1048576)){note(f.name+' is too big.');continue}const it={url:URL.createObjectURL(f),id:null,err:false};P.files.push(it);attDraw(P);try{it.id=(await assets.upload(f,{type:f.type})).id}catch(e){it.err=true;note(e.code==='quota_or_state'?'Photo storage is full.':e.code==='rate_limited'?'Too many uploads at once. Try again shortly.':e.code==='unsupported_type'?e.message:'That photo didn’t upload.')}attDraw(P)}}
+async function send(P){
+  if(!P.path||!db||stopped())return;if(P.files.some(f=>!f.id&&!f.err))return note('Wait for your photos to finish uploading.');
+  const raw=P.T.value.trim(),text=pack(raw),ed=P.edit,re=P.reply,files=P.files,imgs=files.filter(f=>f.id).map(f=>f.id),path=P.path,key=P.key,forum=P.main&&isForum()&&!ed,title=forum?$('ptitle').value.trim():'',tags=[...ptags];
+  if(forum&&!title){$('ptitle').focus();return note('Give your post a title.')}
+  if(!text&&!imgs.length)return;
+  P.T.value='';ls.set('draft.'+key,'');P.edit=P.reply=null;P.files=[];attDraw(P);ctx(P);size(P);P.S.hidden=true;if(forum){$('ptitle').value='';ptags.clear();postUI()}
+  const at=Date.now(),doc={text,by:uid,at};if(re)doc.re={id:re.id,by:re.by};if(imgs.length)doc.imgs=imgs;if(forum){doc.title=title;doc.tags=tags}
+  const ok=await run(()=>ed?db.doc(path+'/'+ed.id).update({text,ed:true}):db.collection(path).add(doc));
+  if(!ok){if(path===P.path&&!P.T.value){P.T.value=raw;P.edit=ed;P.reply=re;P.files=files;attDraw(P);ctx(P);size(P);if(forum)$('ptitle').value=title}return}
+  if(!ed)paint(P,true)}
+const react=(P,m,e)=>{if(!canWrite||stopped()||!uid)return;run(()=>db.doc(P.path+'/'+m.id).update({rx:{[e]:{[uid]:m.rx?.[e]?.[uid]!==true}}}))};
+const vote=(P,m,i)=>{if(!canWrite||stopped()||!uid)return;const v=m.votes||{},u={};if(!m.poll.multi)m.poll.opts.forEach((_,k)=>{if(k!==i&&v[k]?.[uid]===true)u[k]={[uid]:false}});u[i]={[uid]:v[i]?.[uid]!==true};run(()=>db.doc(P.path+'/'+m.id).update({votes:u}))};
+async function poll(){const path=Main.path,o=await ask('Create a poll',[{k:'q',l:'Question',max:200},...[1,2,3,4,5,6].map(i=>({k:'o'+i,l:i>2?`Answer ${i} (optional)`:`Answer ${i}`,opt:i>2,max:80})),{k:'multi',l:'Let people pick more than one',t:'chk'},{k:'dur',l:'Voting closes after',t:'sel',v:86400000,o:[[3600000,'1 hour'],[86400000,'1 day'],[259200000,'3 days'],[604800000,'1 week'],[0,'Never']]}],'Post poll');if(!o)return;const opts=[1,2,3,4,5,6].map(i=>o['o'+i]).filter(Boolean),at=Date.now(),d=+o.dur;if(await run(()=>db.collection(path).add({text:'',by:uid,at,poll:{q:o.q,opts,multi:o.multi,ends:d?at+d:0}})))paint(Main,true)}
+function more(P,m){const mine=m.by===uid,path=P.path+'/'+m.id,live=canWrite&&!stopped()&&!!uid,it=[];
+  if(live){it.push(['Reply',()=>{P.edit=null;P.reply=m;ctx(P);P.T.focus()}]);if(mine&&m.text&&!m.poll&&!m.title)it.push(['Edit',()=>{P.reply=null;P.edit=m;P.T.value=plain(m.text);ctx(P);size(P);P.T.focus()}]);
+    if(P.main&&!isForum()&&!(thr?.id===m.id))it.push([m.th?.n?'Open thread':'Start a thread',()=>openThr(m)]);if(P.main&&!isForum())it.push([m.pin?'Unpin':'Pin to this room',()=>run(()=>db.doc(path).update({pin:!m.pin}))]);
+    it.push(['More reactions',async()=>{const r=await pickEmoji();if(r&&(r.u||r.c))react(P,m,r.u||'c_'+r.c.id)}])}
+  if(m.text)it.push(['Copy text',()=>navigator.clipboard.writeText(plain(m.text)).then(()=>note('Copied'),()=>note('Copying is blocked here'))]);
+  if(canWrite&&!stopped()&&(mine||(!isDM()&&meMod())))it.push(['Delete',async()=>{if(!await ask(m.title?'Delete this post and its replies?':'Delete this message?',[],'Delete',(m.title||plain(m.text)||m.poll?.q||'').slice(0,120)))return;if(P.main&&thr?.id===m.id)closeThr();if(await run(async()=>{await db.doc(path).delete()})&&mine)for(const i of m.imgs||[])assets?.delete(i).catch(()=>{})}]);
+  menu(nm(m.by),it,live?`<div class="em">${QUICK.map(e=>`<button data-qe="${e}">${e}</button>`).join('')}</div>`:'');
+  dlg.querySelectorAll('[data-qe]').forEach(b=>b.onclick=()=>{dlg.close();react(P,m,b.dataset.qe)})}
+const lightbox=id=>show(`<img class="lb" src="${blob(id)}" alt="Photo"><div class="end"><button id="no">Close</button></div>`);
+for(const P of[Main,Thr]){
+  P.L.onclick=e=>{const t=e.target;if(t.closest('[data-older]')){P.lim=Math.min(1000,P.lim+200);listen(P);return}
+    const tg=t.closest('[data-tag]');if(tg){ftag=tg.dataset.tag;forum();return}
+    const po=t.closest('[data-post]');if(po){const m=Main.msgs.find(m=>m.id===po.dataset.post);if(m)openThr(m);return}
+    const sp=t.closest('.sp');if(sp&&!sp.classList.contains('on')){sp.classList.add('on');e.preventDefault();return}if(t.closest('a'))return;
+    const rw=t.closest('.m');if(!rw)return;const par=rw.dataset.id==='par',Q=par?Main:P,m=par?parentMsg():P.msgs.find(m=>m.id===rw.dataset.id);if(!m)return;
+    const u=t.closest('[data-u]');if(u)return profile(u.dataset.u);const r=t.closest('[data-e]');if(r)return react(Q,m,r.dataset.e);const v=t.closest('[data-vote]');if(v)return vote(Q,m,+v.dataset.vote);
+    const im=t.closest('[data-img]');if(im)return lightbox(im.dataset.img);if(t.closest('[data-thread]'))return openThr(m);if(t.closest('[data-more]'))more(Q,m)};
+  P.T.oninput=()=>{size(P);suggest(P);if(!P.edit&&P.key)ls.set('draft.'+P.key,P.T.value)};
+  P.T.onkeydown=e=>{if(e.key==='Escape'){P.S.hidden=true;if(P.edit||P.reply)$(P.k+'ctxX').click()}if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();P.F.requestSubmit()}};
+  P.T.onpaste=e=>{const fs=[...(e.clipboardData?.files||[])];if(fs.length&&assets){e.preventDefault();addFiles(P,fs)}};
+  $(P.k+'ctxX').onclick=()=>{if(P.edit)P.T.value='';P.edit=P.reply=null;ctx(P);size(P)};
+  P.F.onsubmit=e=>{e.preventDefault();send(P)};
+  P.S.onclick=e=>{const b=e.target.closest('[data-u]');if(!b)return;const t=P.T,c=t.selectionStart,a=t.value.slice(0,c).replace(/@[^\s@]*$/,'@'+label(b.dataset.u)+' ');t.value=a+t.value.slice(c);t.focus();t.setSelectionRange(a.length,a.length);P.S.hidden=true};
+  P.A.onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;const[f]=P.files.splice(+b.dataset.rm,1);if(f?.id)assets?.delete(f.id).catch(()=>{});attDraw(P)};
+  $(P.k+'emo').onclick=async()=>{const r=await pickEmoji();if(r)ins(P,r.u||`:${r.c.name}:`)};
+}
+$('plus').onclick=()=>{const it=[];if(assets)it.push(['Add photos',()=>choose(Main)]);if(!isForum())it.push(['Create a poll',poll]);if(!isDM())it.push(['Schedule an event',newEvent]);menu('Add to '+(cur()?.name||'this room'),it)};
+$('tplus').onclick=()=>choose(Thr);$('thX').onclick=closeThr;
+$('ptags').onclick=e=>{const b=e.target.closest('[data-pt]');if(!b)return;const t=b.dataset.pt;ptags.has(t)?ptags.delete(t):ptags.add(t);postUI()};
+
+// people, roles, events, emoji
+function people(){const ms=[...members].sort((a,b)=>(roleOf(a.id)[0]?.at??9e15)-(roleOf(b.id)[0]?.at??9e15)||nm(a.id).localeCompare(nm(b.id)));
+  show(`<h2>People</h2><div class="list">${ms.map(m=>{const g=grants[m.id]||{},b=[owners.has(m.id)?'Owner':lvl(m.id)&&RN[lvl(m.id)],...roleOf(m.id).map(r=>r.name),(g.until||0)>Date.now()&&'Timed out',g.out&&'Removed',m.status].filter(Boolean).join(' · ');return`<button class="row" data-pu="${esc(m.id)}">${av(m.id)}<div>${nameb(m.id)}<small>${esc(b)}</small></div></button>`}).join('')||'<p>People show up here once they open Stoop.</p>'}</div><div class="end">${admin?'<button id="rl">Manage roles</button>':''}<button id="no">Close</button><button class="go" id="inv2">Invite people</button></div>`,'pp');$('inv2').onclick=()=>invite();
+  dlg.querySelectorAll('[data-pu]').forEach(b=>b.onclick=()=>profile(b.dataset.pu));if($('rl'))$('rl').onclick=roleAdmin}
+const grant=(u,p)=>run(()=>db.doc('grants/'+u).set({roles:[],until:0,out:false,...(grants[u]||{}),...p}));
+function profile(u){const m=members.find(x=>x.id===u),g=grants[u]||{},to=(g.until||0)>Date.now(),it=[];
+  if(u!==uid&&canWrite&&!stopped())it.push(['Send a message',()=>openDM(u)]);if(u===uid&&canWrite)it.push(['Edit nickname and status',setStatus]);
+  if(boss()&&u!==uid&&m&&!owners.has(u)&&(admin||lvl(u)!=='admin'))it.push(['Change level',()=>menu('Level for '+nm(u),Object.entries(RN).filter(([k])=>admin||k!=='admin').map(([k,v])=>[v+(lvl(u)===k?' (current)':''),()=>run(()=>db.doc('members/'+u).update({role:k}))]))]);
+  if(admin&&u!==uid){if(roles.length)it.push(['Change roles',()=>assign(u)]);it.push([to?'End timeout':'Time out',()=>to?grant(u,{until:0}):timeout(u)]);it.push(['Reset their password',()=>resetPw(u)],[g.out?'Let them back in':'Remove from Stoop',()=>g.out?grant(u,{out:false}):removeU(u)])}
+  if(admin&&u===uid)it.push(['Manage roles',roleAdmin]);
+  if(u===uid)it.push(['Change password',changePw],['Sign out',signOut]);
+  menu(nm(u),it,`<div class="pf">${av(u)}<b>${esc(owners.has(u)?'Owner':RN[lvl(u)]||'Member')}</b>${m?.status?`<span>${esc(m.status)}</span>`:''}${names[u]?`<small>@${esc(names[u])}</small>`:''}<div>${roleOf(u).map(chip).join('')}</div>${to?`<small>Timed out until ${esc(stamp(g.until))}</small>`:''}${g.out?'<small>Removed from this Stoop</small>':''}</div>`)}
+async function setStatus(){const m=mem(uid),o=await ask('Your profile',[{k:'nick',l:'Nickname (optional)',v:m?.nick,opt:1,max:32},{k:'status',l:'What are you up to?',v:m?.status,opt:1,max:60}],'Save');o&&saveMe(o)}
+const signOut=async()=>{Object.keys(localStorage).filter(k=>/^stoop\.(draft|read|rooms|space)/.test(k)).forEach(k=>localStorage.removeItem(k));await Stoop.signOut();location.reload()};
+async function changePw(){const o=await ask('Change password',[{k:'p',l:'New password, at least 8 characters',t:'password',max:72}],'Save');if(!o)return;if(o.p.length<8)return note('Use at least 8 characters.');note(await Stoop.setPassword(o.p)||'Password changed.')}
+async function resetPw(u){const p=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');if(!await ask('Reset the password for '+nm(u)+'?',[],'Reset password','Their old password stops working. You’ll get a temporary one to send them.'))return;if(await run(()=>Stoop.resetPassword(u,p)))show(`<h2>Temporary password</h2><p>Send this to ${esc(nm(u))}. They sign in as <b>${esc(names[u])}</b>, then change it from their profile.</p><pre>${p}</pre><div class="end"><button id="no">Done</button></div>`)}
+async function assign(u){const has=new Set(grants[u]?.roles||[]),o=await ask('Roles for '+nm(u),[...roles].sort((a,b)=>a.at-b.at).map(r=>({k:r.id,l:r.name+(r.mod?' (moderator)':''),t:'chk',v:has.has(r.id)})),'Save');if(o)grant(u,{roles:roles.filter(r=>o[r.id]).map(r=>r.id)})}
+function timeout(u){menu('Time out '+nm(u),[['10 minutes',6e5],['1 hour',36e5],['1 day',864e5],['1 week',6048e5]].map(([l,ms])=>[l,()=>grant(u,{until:Date.now()+ms})]),'<p>They can still read, but can’t post, react or vote until it ends.</p>')}
+async function removeU(u){if(await ask('Remove '+nm(u)+'?',[],'Remove','They won’t be able to read or post anything until you let them back in. Their messages stay. Make a new invite code too if you don’t want them to rejoin with another username.'))grant(u,{out:true})}
+function roleAdmin(){show(`<h2>Roles</h2><p>Roles color people’s names. Moderators can delete anyone’s messages and manage rooms, events and emoji. Only the owner can hand out roles or time people out.</p>${[...roles].sort((a,b)=>a.at-b.at).map(r=>`<div class="row"><div>${chip(r)}</div><button data-ed="${esc(r.id)}">Edit</button><button data-rd="${esc(r.id)}">Delete</button></div>`).join('')}<div class="end"><button id="no">Close</button><button class="go" id="rnew">New role</button></div>`,'rl');
+  $('rnew').onclick=()=>roleEdit();dlg.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>roleEdit(roles.find(r=>r.id===b.dataset.ed)));dlg.querySelectorAll('[data-rd]').forEach(b=>b.onclick=async()=>{const r=roles.find(r=>r.id===b.dataset.rd);if(await ask('Delete the '+r.name+' role?',[],'Delete','Everyone loses this role.'))await run(()=>db.doc('roles/'+r.id).delete());roleAdmin()})}
+async function roleEdit(r){const o=await ask(r?'Edit role':'New role',[{k:'name',l:'Role name',v:r?.name,max:30},{k:'color',l:'Color',t:'sel',v:r?.color??0,o:COL.map((c,i)=>[i,c[0]])},{k:'mod',l:'Moderator powers',t:'chk',v:r?.mod}],'Save');if(o){const d={name:o.name,color:+o.color,mod:o.mod,at:r?.at||Date.now()};await run(()=>r?db.doc('roles/'+r.id).set(d):db.collection('roles').add(d))}roleAdmin()}
+function events_(){const es=evList(),live=canWrite&&!stopped()&&!!uid;
+  show(`<h2>Events</h2>${es.map(e=>{const d=new Date(e.when),g=Object.keys(e.going||{}).filter(u=>e.going[u]===true),me=g.includes(uid);return`<div class="ev"><div class="cal">${esc(mf.format(d))}<b>${d.getDate()}</b></div><div><b>${esc(e.title)}</b><small>${e.when<=Date.now()?'Happening now · ':''}${esc(wf.format(d))}${e.where?' · '+esc(e.where):''}</small>${e.desc?`<p>${esc(e.desc)}</p>`:''}<small>${g.length} going${g.length?': '+esc(g.slice(0,6).map(nm).join(', '))+(g.length>6?' and more':''):''}</small><div class="eva">${live?`<button data-go="${esc(e.id)}" class="${me?'':'go'}">${me?'Not going':'I’m going'}</button>`:''}${live&&(e.by===uid||meMod())?`<button data-del="${esc(e.id)}">Delete</button>`:''}</div></div></div>`}).join('')||'<p>Nothing scheduled in this space yet.</p>'}<div class="end"><button id="no">Close</button>${live?'<button class="go" id="evnew">Schedule an event</button>':''}</div>`,'ev');
+  need(es.flatMap(e=>Object.keys(e.going||{})));if($('evnew'))$('evnew').onclick=newEvent;
+  dlg.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const e=events.find(x=>x.id===b.dataset.go);run(()=>db.doc('events/'+e.id).update({going:{[uid]:e.going?.[uid]!==true}}))});
+  dlg.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>run(()=>db.doc('events/'+b.dataset.del).delete()))}
+const pad=n=>String(n).padStart(2,'0'),ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+async function newEvent(){const sp=space,t=new Date();t.setDate(t.getDate()+1);const o=await ask('Schedule an event',[{k:'title',l:'What’s happening',max:80},{k:'date',l:'Date',t:'date',v:ymd(t)},{k:'time',l:'Start time',t:'time',v:'19:00'},{k:'where',l:'Where (optional)',opt:1,max:80},{k:'desc',l:'Details (optional)',t:'area',opt:1,max:500}],'Schedule');if(!o)return;const[y,m,d]=o.date.split('-').map(Number),[h,mi]=o.time.split(':').map(Number),when=new Date(y,m-1,d,h,mi).getTime();if(!(when>0))return note('Pick a date and time.');if(await run(()=>db.collection('events').add({space:sp,title:o.title,when,where:o.where,desc:o.desc,by:uid,at:Date.now(),going:{[uid]:true}})))events_()}
+function emojiAdmin(){const es=emoji.filter(e=>e.space===space),up=!!assets&&canWrite&&!stopped();
+  show(`<h2>Custom emoji</h2><p>Type <code>:name:</code> in a message, or pick one from the emoji button or a message’s reactions.</p>${es.map(e=>`<div class="row">${okId(e.img)?`<img class="ce" src="${blob(e.img)}" alt="" style="width:32px;height:32px">`:''}<div>:${esc(e.name)}:</div>${e.by===uid||meMod()?`<button data-xd="${esc(e.id)}">Delete</button>`:''}</div>`).join('')||'<p><small>None in this space yet.</small></p>'}${up?'<label>Name<input id="ename" maxlength="32" placeholder="party_cat" autocomplete="off"></label><label>Image, square works best (under 1 MB)<input id="efile" type="file" accept="image/png,image/gif,image/webp,image/jpeg"></label>':'<p><small>You can’t add emoji right now.</small></p>'}<div class="end"><button id="no">Close</button>${up?'<button class="go" id="eadd">Add emoji</button>':''}</div>`,'em');
+  dlg.querySelectorAll('[data-xd]').forEach(b=>b.onclick=async()=>{const e=emoji.find(x=>x.id===b.dataset.xd);if(await run(()=>db.doc('emoji/'+e.id).delete())&&e.by===uid)assets?.delete(e.img).catch(()=>{});emojiAdmin()});
+  if($('eadd'))$('eadd').onclick=async()=>{const n=$('ename').value.trim().replace(/[^\w-]/g,'_'),f=$('efile').files[0],sp=space;if(!/^[\w-]{2,32}$/.test(n))return note('Use 2 to 32 letters, numbers, - or _ for the name.');if(es.some(e=>e.name===n))return note(':'+n+': already exists here.');if(!f||!/^image\/(png|jpeg|gif|webp)$/.test(f.type))return note('Pick a PNG, JPEG, GIF or WebP image.');if(f.size>1048576)return note('Emoji images need to be under 1 MB.');$('eadd').disabled=true;$('eadd').textContent='Uploading…';try{const a=await assets.upload(f,{type:f.type});await run(()=>db.collection('emoji').add({space:sp,name:n,img:a.id,by:uid,at:Date.now()}))}catch(e){note(e.code==='quota_or_state'?'Storage is full.':'That image didn’t upload.')}emojiAdmin()}}
+
+// controls
+const drawer=o=>$('app').classList.toggle('open',o);
+$('menu').onclick=()=>drawer(true);$('shade').onclick=()=>drawer(false);
+$('tabs').onclick=e=>{const b=e.target.closest('[data-s]');if(b){go(b.dataset.s);if(innerWidth<761)drawer(true)}};
+$('rooms').onclick=e=>{const b=e.target.closest('[data-r]');if(b){enter(b.dataset.r);drawer(false)}};
+$('kits').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('new'in b.dataset)newRoom();else if('dmnew'in b.dataset)newDM();else{const k=KITS[b.dataset.k];b.disabled=true;makeSpace(k[0],k[2])}};
+$('addRoom').onclick=()=>{drawer(false);isDM()?newDM():newRoom()};$('evb').onclick=()=>{drawer(false);events_()};
+$('addSpace').onclick=async()=>{const o=await ask('New space',[{k:'name',l:'Space name'}],'Create space','It starts with one chat room called general.');if(o)makeSpace(o.name,['general'])};
+$('spaceMenu').onclick=()=>{drawer(false);const s=spaces.find(s=>s.id===space),r=cur(),own=meMod()||uid===s.by,it=[];
+  if(own)it.push(['Rename space',async()=>{const o=await ask('Rename space',[{k:'name',l:'Space name',v:s.name}],'Save');o&&run(()=>db.doc('spaces/'+s.id).update(o))}]);
+  if(r&&canManage(r))it.push([`Edit room: ${r.name}`,async()=>{const o=await ask('Edit room',[{k:'name',l:'Room name',v:r.name},{k:'topic',l:'What it’s for (optional)',v:r.topic,opt:1,max:120},...(r.kind==='forum'?[{k:'tags',l:'Post tags, separated by commas',v:(r.tags||[]).join(', '),opt:1,max:200}]:[])],'Save');if(!o)return;if(r.kind==='forum')o.tags=[...new Set(o.tags.split(',').map(t=>t.trim()).filter(Boolean))].slice(0,12);run(()=>db.doc('rooms/'+r.id).update(o))}]);
+  it.push(['Custom emoji',emojiAdmin],['Events',events_]);if(admin)it.push(['Roles',roleAdmin]);
+  if(r&&canManage(r))it.push([`Delete room: ${r.name}`,async()=>{if(await ask('Delete '+r.name+'?',[],'Delete room','Its messages are deleted for everyone.'))run(()=>purge(r.id))}]);
+  if(own)it.push(['Delete space',async()=>{if(await ask('Delete '+s.name+'?',[],'Delete space','Every room, message, event and emoji in it is deleted for everyone.')){run(async()=>{await db.doc('spaces/'+s.id).delete();})}}]);
+  menu(s.name,it)};
+$('bFind').onclick=()=>{$('find').hidden=!$('find').hidden;if(!$('find').hidden)$('q').focus();paint(Main,true)};$('q').oninput=()=>paint(Main,true);
+$('bPins').onclick=async()=>{const path=Main.path;let p=Main.msgs.filter(m=>m.pin);try{p=(await db.collection(path).where('pin','==',true).get()).docs.map(D)}catch{}show(`<h2>Pinned here</h2>${p.map(m=>`<div class="row">${av(m.by)}<div>${nameb(m.by)}<div class="tx">${fmt(m.text||m.poll?.q)}</div></div></div>`).join('')||'<p>Nothing pinned yet. Open a message’s options to pin it.</p>'}<div class="end"><button id="no">Close</button></div>`)};
+async function invite(fresh){drawer(false);if(!boss())return show('<h2>Invite people</h2><p>The owner and admins hold the invite code. Ask one of them for an invite link.</p><div class="end"><button id="no">Close</button></div>');
+  let c;if(!await run(async()=>{c=await Stoop.invite(fresh===true)}))return;const link=location.href.split('#')[0]+'#join='+c;
+  show(`<h2>Invite people</h2><p>Send this link. They pick a username and password, and they’re in. Anyone who has it can join and see every space.</p><pre>${esc(link)}</pre><small>Invite code: ${esc(c)}</small><div class="end"><button id="inew">Make a new code</button><button id="no">Close</button><button class="go" id="cp">Copy link</button></div>`);
+  $('cp').onclick=()=>navigator.clipboard.writeText(link).then(()=>{$('cp').textContent='Copied'},()=>note('Copying is blocked here'));
+  $('inew').onclick=async()=>{if(await ask('Make a new code?',[],'Make a new code','The old link stops working. People who already joined aren’t affected.'))invite(true)}}
+$('invite').onclick=()=>invite();$('bPeople').onclick=people;$('me').onclick=()=>uid&&profile(uid);
+document.addEventListener('visibilitychange',()=>{mark();if(db)nav()});setInterval(()=>{if(db&&grants[uid]?.until)compose()},3e4);
+
+// start
+const code=(location.hash.match(/^#join=([\w-]{1,20})/)||[])[1]||'';let fresh_=!!code;
+function gate(){$('app').hidden=$('addSpace').hidden=true;$('app').style.display='none';$('gate').hidden=false;$('gh').textContent=fresh_?'Join Stoop':'Welcome back';$('gp').textContent=fresh_?'Pick a username and password. You need an invite code from someone here.':'Sign in to your chats.';$('gok').textContent=fresh_?'Create account':'Sign in';$('gswap').textContent=fresh_?'I already have an account':'I have an invite code';$('gpass').autocomplete=fresh_?'new-password':'current-password';document.querySelectorAll('.gnew').forEach(e=>e.hidden=!fresh_);$('gcode').required=fresh_;if(code&&!$('gcode').value)$('gcode').value=code;$('gerr').hidden=true}
+$('gswap').onclick=()=>{fresh_=!fresh_;gate()};
+$('gate').onsubmit=async e=>{e.preventDefault();const u=$('guser').value.trim().toLowerCase(),p=$('gpass').value,say=m=>{$('gerr').textContent=m;$('gerr').hidden=!m};
+  if(!/^[a-z0-9_]{3,20}$/.test(u))return say('Usernames are 3 to 20 letters, numbers or _.');if(fresh_&&p.length<8)return say('Use at least 8 characters for your password.');
+  say('');$('gok').disabled=true;let m;try{m=fresh_?await Stoop.signUp(u,p,$('gcode').value.trim()):await Stoop.signIn(u,p)}catch{m='Can’t reach Stoop. Check your connection and try again.'}$('gok').disabled=false;if(m)return say(m);history.replaceState(null,'',location.pathname+location.search);location.reload()};
+(async()=>{
+  const wait=setTimeout(()=>{if(!got.s)$('ep').textContent='Still connecting. Your spaces will appear here as soon as the chat answers.'},10000);
+  if(!window.Stoop){clearTimeout(wait);$('eh').textContent='Stoop isn’t set up yet';$('ep').textContent='Its owner still needs to connect the database.';$('addSpace').hidden=true;return}
+  uid=await Stoop.session();if(!uid){clearTimeout(wait);return gate()}
+  Stoop.onSignedOut(()=>location.reload());
+  db=Stoop.db;user=Stoop;
+  for(;;){try{const p=(await Stoop.profiles([uid]))[uid];if(!p){await Stoop.signOut();return}names[uid]=p.name;admin=p.owner;if(admin)owners.add(uid);break}catch{await new Promise(r=>setTimeout(r,3000))}}
+  assets=Stoop.assets;let wasOut=null;
+  const bad=()=>note('The chat stopped updating. Reopen the page to reconnect.',true),ok=(s,k)=>{if(!s.metadata.fromCache||!s.empty)got[k]=1;if(got.s)clearTimeout(wait)};
+  db.collection('spaces').onSnapshot(s=>{spaces=s.docs.map(D);ok(s,'s');settle()},bad);
+  db.collection('rooms').onSnapshot(s=>{rooms=s.docs.map(D);ok(s,'r');settle()},bad);
+  db.collection('members').onSnapshot(s=>{members=s.docs.map(D);need(members.map(m=>m.id));draw()},bad);
+  db.collection('roles').onSnapshot(s=>{roles=s.docs.map(D);draw()},bad);
+  db.collection('grants').onSnapshot(s=>{grants={};for(const d of s.docs)grants[d.id]=d.data();const out=!!grants[uid]?.out;if(wasOut!==null&&out!==wasOut)return location.reload();wasOut=out;draw()},bad);
+  db.collection('events').onSnapshot(s=>{events=s.docs.map(D);draw()},bad);
+  db.collection('emoji').onSnapshot(s=>{emoji=s.docs.map(D);emap();draw()},bad);
+  if(uid){db.collection('dms').where('a','==',uid).onSnapshot(s=>{dmA=s.docs.map(D);dmSet()},bad);db.collection('dms').where('b','==',uid).onSnapshot(s=>{dmB=s.docs.map(D);dmSet()},bad)}
+})();
+}
+</script></body></html>
